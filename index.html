@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Nhi Buổi Tối Vui Vẻ</title>
+    <style>
+        /* Toàn bộ màn hình là không gian vũ trụ */
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-image: url('https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Lớp phủ tối mờ để các hiệu ứng nổi bật hơn trên nền vũ trụ */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        /* Style cho nút bấm "click" lung linh phong cách galaxy */
+        .btn-click {
+            padding: 15px 45px;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(45deg, #8a2be2, #ff007f);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.6);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .btn-click:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.9);
+        }
+
+        .btn-click:active {
+            transform: scale(0.95);
+        }
+
+        /* Màn hình chứa hiệu ứng (chữ và ngón tay bắn tim) */
+        .content-container {
+            display: none; /* Ẩn lúc đầu */
+            position: absolute;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        /* Hiệu ứng hiện ra và biến mất mượt mà */
+        .fade-in { animation: fadeIn 0.8s ease-in-out forwards; }
+        .fade-out { animation: fadeOut 0.8s ease-in-out forwards; }
+
+        /* Đồ họa hai ngón tay tạo hình trái tim (Finger Heart) bằng SVG */
+        .finger-heart-svg {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 20px;
+            /* Trái tim chính chuyển động co bóp (đập) */
+            animation: heartBeat 0.8s infinite alternate ease-in-out;
+        }
+
+        /* Dòng chữ chúc buổi tối phát sáng hiệu ứng Neon */
+        .text-message {
+            font-size: 32px;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 0 0 10px #ff007f, 0 0 20px #ff007f, 0 0 40px #ff007f;
+            letter-spacing: 1px;
+            margin-top: 20px;
+        }
+
+        /* --- Cấu trúc tạo các trái tim nhỏ bay lơ lửng --- */
+        #floating-hearts-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .floating-heart {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: #ff0055;
+            transform: rotate(-45deg);
+            opacity: 0;
+            animation: floatUpAndFade 2.5s linear forwards;
+        }
+
+        .floating-heart:before,
+        .floating-heart:after {
+            content: "";
+            background-color: inherit;
+            border-radius: 50%;
+            position: absolute;
+            width: 15px;
+            height: 15px;
+        }
+        .floating-heart:before { top: -7.5px; left: 0; }
+        .floating-heart:after { left: 7.5px; top: 0; }
+
+
+        /* --- CÁC HIỆU ỨNG ANIMATION --- */
+        
+        /* Hiệu ứng đập nhẹ của hình ngón tay bắn tim */
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+
+        /* Hiệu ứng hiện ra */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Hiệu ứng biến mất */
+        @keyframes fadeOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.8); }
+        }
+
+        /* Hiệu ứng của nhiều trái tim nhỏ bay và biến mất */
+        @keyframes floatUpAndFade {
+            0% {
+                transform: rotate(-45deg) scale(0) translateY(0);
+                opacity: 0;
+            }
+            15% {
+                transform: rotate(-45deg) scale(1) translateY(-20px);
+                opacity: 1;
+            }
+            85% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: rotate(-45deg) scale(0.5) translateY(-200px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="btn-click" id="clickBtn">click</button>
+
+    <div class="content-container" id="contentBox">
+        
+        <svg class="finger-heart-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 6.5C12 6.5 11 4.5 9.5 4.5C8 4.5 7 5.5 7 7C7 9.5 12 12 12 12C12 12 17 9.5 17 7C17 5.5 16 4.5 14.5 4.5C13 4.5 12 6.5 12 6.5Z" fill="#ff0055"/>
+            <path d="M9.5 13.5C9.5 13.5 10.5 10.5 12.5 9.5C13.5 9 14.5 9.5 14.5 10.5C14.5 11.5 13 13.5 11.5 15.5M10.5 12C10.5 12 12.5 12.5 14 14C14.8 14.8 14.5 16 13.5 16.5C12 17 10 16 8.5 14.5M7.5 16C6.5 16.5 6 18 7 19C8 20 10.5 19.5 12 18" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+
+        <div class="text-message">chào nhi buổi tối vui vẻ nhé!</div>
+    </div>
+
+    <div id="floating-hearts-container"></div>
+
+    <script>
+        const clickBtn = document.getElementById('clickBtn');
+        const contentBox = document.getElementById('contentBox');
+        const heartsContainer = document.getElementById('floating-hearts-container');
+
+        // Các tông màu lãng mạn cho hạt trái tim nhỏ
+        const heartColors = ['#ff0055', '#ff4081', '#ff79b0', '#ffb2dd', '#e040fb'];
+
+        // Hàm tạo một hạt trái tim nhỏ ngẫu nhiên xuất hiện rồi biến mất
+        function createSmallHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            
+            // Màu ngẫu nhiên
+            heart.style.backgroundColor = heartColors[Math.floor(Math.random() * heartColors.length)];
+            
+            // Kích thước ngẫu nhiên
+            const scale = Math.random() * 0.8 + 0.5;
+            heart.style.transform = `rotate(-45deg) scale(${scale})`;
+            
+            // Vị trí xuất hiện ngẫu nhiên trên toàn màn hình
+            heart.style.left = `${Math.random() * 100}vw`;
+            heart.style.top = `${Math.random() * 80 + 10}vh`; // Tập trung ở giữa và trên
+
+            heartsContainer.appendChild(heart);
+
+            // Tự động xóa khỏi trang sau khi bay xong để không làm nặng máy
+            setTimeout(() => { heart.remove(); }, 2500);
+        }
+
+        // Sự kiện khi bấm nút click
+        clickBtn.addEventListener('click', () => {
+            // Ẩn nút đi
+            clickBtn.style.display = 'none';
+            
+            // Hiện hình ảnh ngón tay và chữ lên kèm hiệu ứng fade-in
+            contentBox.style.display = 'flex';
+            contentBox.classList.remove('fade-out');
+            contentBox.classList.add('fade-in');
+
+            // Tạo liên tục các trái tim nhỏ bay (mỗi 80 mili-giây ra 1 hình)
+            const heartInterval = setInterval(createSmallHeart, 80);
+
+            // Sau 6 giây, mọi thứ tự động biến mất và nút click hiện lại
+            setTimeout(() => {
+                clearInterval(heartInterval); // Dừng tạo trái tim nhỏ
+                
+                contentBox.classList.remove('fade-in');
+                contentBox.classList.add('fade-out'); // Kích hoạt hiệu ứng biến mất mượt mà
+                
+                setTimeout(() => {
+                    contentBox.style.display = 'none';
+                    clickBtn.style.display = 'block'; // Hiện lại nút bấm
+                    heartsContainer.innerHTML = ''; // Dọn dẹp màn hình
+                }, 800); // Đợi hiệu ứng fade-out chạy xong (0.8s)
+
+            }, 6000); // 6000ms = 6 giây tận hưởng khoảnh khắc ngọt ngào
+        });
+    </script>
+
+</body>
+</html>
